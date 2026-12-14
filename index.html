@@ -18,6 +18,8 @@ header{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
 .mono{width:44px;height:44px;border:1.5px solid var(--brass);outline:1px solid var(--brass);outline-offset:-5px;color:var(--brass);display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:27px;line-height:1;padding-top:2px;border-radius:0;flex-shrink:0}
 h1{font-size:19px;font-weight:600;margin:0}
 .sub{font-size:13px;color:var(--ink2);margin:0}
+.tab.reset{flex:none;align-self:center;border-style:dashed;color:var(--ink2)}
+.tab.reset.warn{background:#b3261e;color:#fff;border-color:#b3261e}
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:9px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -65,6 +67,11 @@ ol.steps li.h{margin:14px 0 4px -24px;font-weight:700;color:var(--acc)}
 .sent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:end}
 .x{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:var(--r);height:44px;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.eps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ep{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;min-height:34px}
+.ep.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.ep.add{border-style:dashed;font-weight:600}
+.eplist{margin:0;padding-left:20px;font-size:14px}.eplist li{margin:6px 0}
 .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--brass-bg);color:var(--brass)}
 .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
 .prog div{height:100%;width:0;background:var(--brass);transition:width .2s}
@@ -84,7 +91,8 @@ footer{font-size:12px;color:var(--mute);margin-top:20px}
 <div class="wrap">
 <header>
   <div class="mono" aria-hidden="true">Ш</div>
-  <div><h1>Калькулятор пределов наказания</h1><p class="sub">Лишение свободы по статьям Особенной части УК РФ</p></div>
+  <div style="flex:1"><h1>Калькулятор пределов наказания</h1><p class="sub">Лишение свободы по статьям Особенной части УК РФ</p></div>
+  <button class="tab reset" id="resetAll" title="Очистить все деяния, значения и решения">Обнулить</button>
 </header>
 
 <nav class="tabs" role="tablist">
@@ -99,6 +107,8 @@ footer{font-size:12px;color:var(--mute);margin-top:20px}
 <div id="calcView" class="grid">
   <div>
     <section class="card" id="pArt">
+      <h2>Деяния</h2>
+      <div class="eps" id="eps"></div>
       <h2>Состав</h2>
       <div class="two">
         <div><label class="f" for="art">Статья</label><input type="text" id="art" list="artList" inputmode="decimal" placeholder="105" autocomplete="off"><datalist id="artList"></datalist></div>
@@ -141,6 +151,7 @@ footer{font-size:12px;color:var(--mute);margin-top:20px}
       <div class="big" id="resBig">-</div>
       <div class="sub" id="resNote"></div>
       <ul class="warns" id="warns"></ul>
+      <div class="btns hide" id="toAggBox"><button class="btn pri" id="toAgg">Совокупность</button></div>
       <div class="btns"><button class="btn pri" id="showSol">Показать решение</button><button class="btn" id="copySol">Скопировать решение</button></div>
       <ol class="steps hide" id="steps"></ol>
       <div class="btns"><button class="btn" id="fbOpenC">Сообщить об ошибке</button></div>
@@ -161,7 +172,22 @@ footer{font-size:12px;color:var(--mute);margin-top:20px}
 <div id="aggView" class="grid hide">
   <div>
     <section class="card">
-      <h2>Совокупность преступлений - ст. 69</h2>
+      <h2>Итоговый ответ по совокупности деяний</h2>
+      <span class="badge" id="setBadge">ст. 69</span>
+      <div class="big" id="setBig">-</div>
+      <div class="sub" id="setNote"></div>
+      <ul class="warns" id="setWarns"></ul>
+      <div class="btns"><button class="btn pri" data-sol="setSteps">Показать решение</button><button class="btn" id="copySet">Скопировать решение</button></div>
+      <ol class="steps hide" id="setSteps"></ol>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>Деяния со вкладки «По статье»</h2>
+      <ol class="eplist" id="epList"></ol>
+      <div class="btns"><button class="btn" id="toArt">Добавить или изменить деяние</button></div>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>Ручной расчёт по назначенным наказаниям - ст. 69</h2>
+      <p class="hint">Если наказания за каждое преступление уже назначены (например, в условии задачи).</p>
       <div class="row"><span class="t">Есть оконченное тяжкое или особо тяжкое преступление<span class="hint">ч. 3 ст. 69 - только сложение</span></span><label class="sw"><input type="checkbox" id="aHeavy" checked><span></span></label></div>
       <div class="row"><span class="t">Максимум санкции за наиболее тяжкое, лет<span class="hint">для неоконченных - по ст. 66 (п. 50), без учёта ст. 62, 65 (п. 51 Пленума № 58)</span></span><input type="number" id="aBase" value="15" min="1" max="20" step="0.25" style="max-width:110px"></div>
       <div class="row"><span class="t">Предел при сложении, лет<span class="hint">ч. 4 ст. 56</span></span><input type="number" id="aLim" value="25" min="1" max="35" step="1" style="max-width:110px"></div>
@@ -180,7 +206,7 @@ footer{font-size:12px;color:var(--mute);margin-top:20px}
   </div>
   <div class="side">
     <section class="card">
-      <h2>Ст. 69 - окончательное наказание</h2>
+      <h2>Ст. 69 - по назначенным наказаниям</h2>
       <div class="big" id="aggBig">-</div>
       <div class="err" id="aggErr"></div>
       <div class="btns"><button class="btn pri" data-sol="aggSteps">Показать решение</button></div>
@@ -482,8 +508,9 @@ function parseTask(raw) {
   const re1 = /ч(?:асти|асть|\.)?\s*(\d+)\s*(?:,\s*)?ст(?:атьи|атья|\.)?\s*(\d{2,3}(?:[.,]\d+)?)/g;
   const re2 = /ст(?:атьи|атья|\.)?\s*(\d{2,3}(?:[.,]\d+)?)\s*,?\s*ч(?:асти|асть|\.)?\s*(\d+)/g;
   let x;
-  while ((x = re1.exec(t))) cands.push({ art: x[2].replace(',', '.'), part: x[1], pos: x.index });
-  while ((x = re2.exec(t))) cands.push({ art: x[1].replace(',', '.'), part: x[2], pos: x.index });
+  const spans = [];
+  while ((x = re1.exec(t))) { cands.push({ art: x[2].replace(',', '.'), part: x[1], pos: x.index }); spans.push([x.index, x.index + x[0].length]); }
+  while ((x = re2.exec(t))) { if (!spans.some(([a, b]) => x.index >= a && x.index < b)) cands.push({ art: x[1].replace(',', '.'), part: x[2], pos: x.index }); }
   cands.sort((a, b) => a.pos - b.pos);
   for (const c of cands) {
     if (c.art === '30') {
@@ -491,8 +518,24 @@ function parseTask(raw) {
       if (c.part === '1') { r.stage = 'приготовление'; found.push('ч. 1 ст. 30 - приготовление'); }
     }
   }
-  const sp = cands.find(c => parseFloat(c.art) >= 105);
-  if (sp) { r.art = sp.art; r.part = sp.part; found.push('ч. ' + sp.part + ' ст. ' + sp.art + ' УК РФ'); }
+  // все деяния Особенной части; стадия - по ст. 30, указанной непосредственно перед составом
+  const eps = [];
+  const sorted = cands.slice().sort((a, b) => a.pos - b.pos);
+  sorted.forEach((c, k) => {
+    if (parseFloat(c.art) < 105) return;
+    if (eps.some(e => e.art === c.art && e.part === c.part && Math.abs(e.pos - c.pos) < 5)) return;
+    const prev = sorted[k - 1];
+    let stage = null;
+    if (prev && prev.art === '30' && c.pos - prev.pos < 40) stage = prev.part === '3' ? 'покушение' : prev.part === '1' ? 'приготовление' : null;
+    eps.push({ art: c.art, part: c.part, pos: c.pos, stage });
+  });
+  // одинаковые составы подряд без иной стадии - одно деяние
+  const uniq = [];
+  eps.forEach(e => { if (!uniq.some(u => u.art === e.art && u.part === e.part && u.stage === e.stage)) uniq.push(e); });
+  r.eps = uniq;
+  if (uniq.length) { r.art = uniq[0].art; r.part = uniq[0].part; uniq.forEach(e => found.push((e.stage === 'покушение' ? 'ч. 3 ст. 30, ' : e.stage === 'приготовление' ? 'ч. 1 ст. 30, ' : '') + 'ч. ' + e.part + ' ст. ' + e.art + ' УК РФ')); }
+  if (uniq.length > 1) { for (let k = found.length - 1; k >= 0; k--) if (/^ч\. [13] ст\. 30 - /.test(found[k])) found.splice(k, 1); found.push('деяний: ' + uniq.length + ' - совокупность'); }
+  else if (uniq.length === 1 && uniq[0].stage) { r.stage = uniq[0].stage; }
   if (!r.stage) {
     if (/покушени|пытал[аи]?с|не смог[а-я]* довести|не довел/.test(t)) { r.stage = 'покушение'; found.push('покушение'); }
     else if (/приготовлени|приискал|приобрел[а-я]* .{0,40}для совершения/.test(t)) { r.stage = 'приготовление'; found.push('приготовление'); }
@@ -509,8 +552,19 @@ function parseTask(raw) {
   else if (/несовершеннолетн/.test(t)) { r.minor = '16-17'; found.push('несовершеннолетний - уточните возраст'); }
   if (/женщин|гражданк/.test(t) || ages.some(a => a >= 65 && a < 120)) { r.female = true; found.push('женщина / старше 65 лет - проверьте, что речь о виновном'); }
   const mon = { 'января': 1, 'февраля': 2, 'марта': 3, 'апреля': 4, 'мая': 5, 'июня': 6, 'июля': 7, 'августа': 8, 'сентября': 9, 'октября': 10, 'ноября': 11, 'декабря': 12 };
-  const dm = t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/) || (() => { const y = t.match(/(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+(\d{4})/); return y && [y[0], y[1], mon[y[2]], y[3]]; })();
-  if (dm) { const dd = String(dm[1]).padStart(2, '0'), mm = String(dm[2]).padStart(2, '0'); if (+mm >= 1 && +mm <= 12 && +dd >= 1 && +dd <= 31) { r.date = dm[3] + '-' + mm + '-' + dd; found.push('дата ' + dd + '.' + mm + '.' + dm[3] + ' - проверьте, что это дата преступления'); } }
+  const ds = [];
+  for (const m of t.matchAll(/(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+(\d{4})/g)) {
+    const dd = String(m[1] || m[4]).padStart(2, '0'), mm = String(m[2] || mon[m[5]]).padStart(2, '0'), yy = m[3] || m[6];
+    if (+mm >= 1 && +mm <= 12 && +dd >= 1 && +dd <= 31) ds.push({ iso: yy + '-' + mm + '-' + dd, pos: m.index });
+  }
+  if (ds.length) {
+    r.date = ds[0].iso;
+    if (r.eps && r.eps.length > 1) {
+      // дата - ближайшая перед составом (или первая)
+      r.eps.forEach(e => { const before = ds.filter(d => d.pos < e.pos); e.date = (before.length ? before[before.length - 1] : ds[0]).iso; });
+    } else if (r.eps && r.eps.length === 1) r.eps[0].date = ds[0].iso;
+    found.push('дат' + (ds.length > 1 ? 'ы: ' : 'а: ') + ds.map(d => D(d.iso)).join(', ') + (ds.length > 1 ? ' - проверьте, что это даты преступлений' : ' - проверьте, что это дата преступления'));
+  }
   return { r, found };
 }
 
@@ -600,6 +654,7 @@ function calcDated(base, art, part, date, today) {
     const r = calc(pNow);
     r.steps = r.steps.concat(refs(base, '', today, r));
     r.warns.unshift('Дата совершения не указана - расчёт по действующей редакции УК РФ (ред. от ' + UK_ED_DATE + ').');
+    r.applied = now;
     return r;
   }
   if (date > today) return { cat: '-', blocked: 'Дата совершения позже сегодняшней - проверьте дату.', steps: [], warns: [] };
@@ -616,7 +671,7 @@ function calcDated(base, art, part, date, today) {
   const intro = '## Дата совершения - ' + D(date);
   const intro2 = 'Преступность и наказуемость деяния определяются законом, действовавшим во время его совершения (ч. 1 ст. 9 УК РФ); время совершения - время действия (бездействия) независимо от наступления последствий (ч. 2 ст. 9 УК РФ).';
   const same = then.min === now.min && then.max === now.max && then.life === now.life && rThen.cat === rNow.cat;
-  let r;
+  let r, applied = then;
   if (same) {
     r = rThen;
     const edTxt = then.law === now.law
@@ -626,6 +681,7 @@ function calcDated(base, art, part, date, today) {
   } else {
     const thenBetter = better(rThen, rNow);
     r = thenBetter ? rThen : rNow;
+    applied = thenBetter ? then : now;
     const mixed = !rThen.blocked && !rNow.blocked && ((rThen.hi < rNow.hi && rThen.lo > rNow.lo) || (rNow.hi < rThen.hi && rNow.lo > rThen.lo));
     const res = x => x.blocked ? 'не наказуемо' : x.result;
     r = { ...r, steps: [intro, intro2,
@@ -641,7 +697,61 @@ function calcDated(base, art, part, date, today) {
   }
   r.steps = r.steps.concat(refs(base, date, today, r));
   r.warns = warns0.concat(r.warns || []);
+  r.applied = applied;
   return r;
+}
+
+// ---- совокупность деяний, заданных по статьям (ст. 69 УК РФ)
+const RANK = { 'небольшой тяжести': 1, 'средней тяжести': 2, 'тяжкое': 3, 'особо тяжкое': 4 };
+function epLabel(e) { return (e.stage === 'покушение' ? 'ч. 3 ст. 30, ' : e.stage === 'приготовление' ? 'ч. 1 ст. 30, ' : '') + 'ч. ' + e.part + ' ст. ' + e.art + ' УК РФ'; }
+function calcSet(eps, today) {
+  today = today || new Date().toISOString().slice(0, 10);
+  const items = eps.map((e, i) => ({ i: i + 1, e, r: ARTICLES[e.art] && ARTICLES[e.art].parts[e.part] ? calcDated(e, e.art, e.part, e.date || '', today) : null }));
+  const steps = [], warns = [];
+  steps.push('## 1. Наказание за каждое преступление (ч. 1 ст. 69 УК РФ)');
+  items.forEach(x => {
+    if (!x.r) { steps.push('Деяние ' + x.i + ' - ' + epLabel(x.e) + ': состава нет в таблице, в расчёт не включено.'); return; }
+    steps.push('Деяние ' + x.i + ' - ' + epLabel(x.e) + (x.e.date ? ', ' + D(x.e.date) : '') + ': ' + (x.r.blocked ? x.r.blocked : x.r.cat + ', ' + x.r.result + ' (санкция: ' + x.r.applied.law + ').'));
+  });
+  const ok = items.filter(x => x.r && !x.r.blocked);
+  if (ok.length < 2) return { error: 'Для совокупности нужны минимум два наказуемых деяния. Добавьте деяние кнопкой «+ Деяние» на вкладке «По статье».', steps, warns, items };
+  const done = x => x.e.stage === 'оконченное' || x.r.applied.vina === 'неосторожность';
+  const heavyDone = ok.some(x => done(x) && (x.r.cat === 'тяжкое' || x.r.cat === 'особо тяжкое'));
+  const allUnf = ok.every(x => !done(x));
+  const k66 = x => done(x) ? 1 : x.e.stage === 'покушение' ? 3 / 4 : 1 / 2;
+  const top = ok.slice().sort((a, b) => (RANK[b.r.cat] - RANK[a.r.cat]) || (b.r.applied.max * k66(b) - a.r.applied.max * k66(a)))[0];
+  const base = (allUnf ? top.r.applied.max * k66(top) : top.r.applied.max) * 12;
+  steps.push('## 2. Правило сложения');
+  steps.push(heavyDone
+    ? 'Есть оконченное тяжкое или особо тяжкое преступление: окончательное наказание - только частичным или полным сложением (ч. 3 ст. 69 УК РФ), поэтому оно должно быть больше наибольшего из назначенных.'
+    : 'Все преступления небольшой или средней тяжести либо приготовление и покушение на тяжкое или особо тяжкое: поглощение менее строгого наказания более строгим, частичное или полное сложение (ч. 2 ст. 69 УК РФ).');
+  steps.push('## 3. Верхний предел');
+  steps.push('Наиболее тяжкое преступление - деяние ' + top.i + ' (' + epLabel(top.e) + ', ' + top.r.cat + '). ' +
+    (allUnf ? 'Все преступления неоконченные: максимум считается по ст. 66 УК РФ (п. 50 Пленума № 58) - ' + fmt(base) + '.'
+      : 'Максимальный срок по санкции - ' + fmt(base) + '.') +
+    (ok.some(x => x.e.ch1 || x.e.deal || x.e.jury || x.e.order !== 'общий') ? ' Правила ст. 62 и 65 УК РФ при этом не учитываются (п. 51 Пленума № 58).' : ''));
+  const cap1 = base * 1.5, cap2 = 300, sum = ok.reduce((a, x) => a + x.r.hi, 0);
+  const hi = Math.min(cap1, cap2, sum);
+  steps.push('Окончательное наказание не может превышать более чем наполовину этот срок: ' + fmt(base) + ' + 1/2 = ' + fmt(cap1) + ' (ч. ' + (heavyDone ? 3 : 2) + ' ст. 69 УК РФ)' +
+    (cap1 > cap2 ? '; общий предел по совокупности преступлений - 25 лет (ч. 4 ст. 56 УК РФ)' : '') +
+    '. При сложении нельзя выйти за сумму наибольших возможных наказаний за каждое: ' + ok.map(x => fmt(x.r.hi)).join(' + ') + ' = ' + fmt(sum) + '. Верхний предел - ' + fmt(hi) + '.');
+  const lo = Math.max(...ok.map(x => x.r.lo));
+  steps.push('## 4. Нижний предел');
+  steps.push(heavyDone
+    ? 'При сложении окончательное наказание больше наибольшего из назначенных. Наименьшее возможное «наибольшее» наказание - ' + fmt(lo) + ' (нижний предел по деянию с самым высоким нижним пределом).'
+    : 'При поглощении окончательное наказание равно наибольшему из назначенных; его наименьшее возможное значение - ' + fmt(lo) + '.');
+  const life = ok.some(x => x.r.lifeOut);
+  const result = (heavyDone ? 'свыше ' + fmtG(lo) + ' до ' + fmtG(hi) : 'от ' + fmtG(lo) + ' до ' + fmtG(hi)) + ' лишения свободы' + (life ? ' (за деяние, санкция которого допускает пожизненное лишение свободы, может быть назначено и оно)' : '');
+  steps.push('## Ответ: ' + result + '.');
+  if (ok.some(x => x.e.minor && x.e.minor !== 'нет')) warns.push('Есть деяние, совершённое несовершеннолетним. Ограничения ч. 6 ст. 88 УК РФ к окончательному наказанию калькулятор не применяет - проверьте по практике.');
+  if (!allUnf && ok.some(x => !done(x)) && !done(top)) warns.push('Наиболее тяжкое преступление неоконченное, но есть и оконченные. Калькулятор взял максимум по санкции без ст. 66 (п. 50 Пленума № 58 говорит о случае, когда все преступления неоконченные) - сверьте с практикой.');
+  if (items.some(x => x.r && x.r.blocked)) warns.push('Часть деяний не наказуема или не действовала на дату - они в совокупность не включены.');
+  warns.push('Калькулятор даёт пределы. Конкретное окончательное наказание суд определяет в них сам после назначения наказания за каждое преступление; правила ч. 5 ст. 69 и ст. 70 УК РФ - в блоках ниже.');
+  const dates = ok.map(x => x.e.date).filter(Boolean);
+  steps.push('## Нормы и разъяснения');
+  steps.push('Ст. 56, 69 УК РФ (ред. от ' + UK_ED_DATE + '); п. 50, 51 постановления Пленума Верховного Суда РФ от 22.12.2015 № 58 (в ' + pl58(today) + '). Санкции и категории - в редакции, применённой к каждому деянию (ст. 9, 10 УК РФ).');
+  if (dates.length && dates.some(d => pl58(d) !== pl58(today))) steps.push('На даты совершения Пленум № 58 действовал в иной редакции; п. 50, 51 применены в действующей - разъяснения толкуют закон, ст. 9, 10 УК РФ к ним прямо не применяются.');
+  return { result, lo, hi, heavyDone, steps: steps.map(x => x.replace(/\.\.(?=\s|$)/g, '.')), warns, items };
 }
 
 
@@ -650,13 +760,14 @@ function calcDated(base, art, part, date, today) {
 <script>
 const $ = id => document.getElementById(id);
 const S = { tab: 'art', art: '105', part: '2', vina: 'умысел', stage: 'оконченное' };
+const EP = [null]; let EPI = 0; let lastSet = null;
 
 // ---- вкладки
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => { $('notice').classList.add('hide'); setTab(b.dataset.tab); });
+document.querySelectorAll('.tab[data-tab]').forEach(b => b.onclick = () => { $('notice').classList.add('hide'); setTab(b.dataset.tab); });
 function setTab(t) {
   S.tab = t;
   if (!(t === 'art' || t === 'own')) $('notice').classList.add('hide');
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('calcView').classList.toggle('hide', !(t === 'art' || t === 'own'));
   $('pArt').classList.toggle('hide', t !== 'art');
   $('pOwn').classList.toggle('hide', t !== 'own');
@@ -792,17 +903,67 @@ function update() {
     $('barTxt').textContent = range(r.lo, r.hi) + (r.lifeOut ? ' или пожизненное' : '');
   }
   $('warns').innerHTML = r.warns.map(w => '<li>' + w + '</li>').join('');
-  $('steps').innerHTML = r.steps.map(s => s.startsWith('## ') ? '<li class="h">' + s.slice(3) + '</li>' : '<li>' + s + '</li>').join('');
+  $('steps').innerHTML = stepsHtml(r.steps);
+  if (S.tab === 'art') { EP[EPI] = readForm(); renderEps(); }
+  const multi = S.tab === 'art' && EP.length > 1;
+  $('toAggBox').classList.toggle('hide', !multi);
+  if (multi) { const t = calcSet(EP); $('toAgg').textContent = 'Совокупность ' + EP.length + ' деяний: ' + (t.error ? 'открыть' : t.result) + ' ›'; }
 }
+
+// ---- деяния (совокупность)
+function readForm() {
+  return { art: S.art, part: S.part, date: $('dDate').value || '', stage: S.stage, ch1: $('ch1').checked, deal: $('deal').checked, order: $('order').value,
+    jury: $('jury').checked, rec: $('rec').checked, ch368: $('ch368').checked, minor: $('minor').value, female: $('female').checked };
+}
+function writeForm(e) {
+  S.art = e.art; S.part = e.part; $('art').value = e.art; renderParts();
+  $('dDate').value = e.date || ''; setSeg('stageSeg', 'stage', e.stage || 'оконченное');
+  ['ch1', 'deal', 'jury', 'rec', 'ch368', 'female'].forEach(k => $(k).checked = !!e[k]);
+  $('order').value = e.order || 'общий'; $('minor').value = e.minor || 'нет';
+}
+const epShort = e => (e.stage === 'покушение' ? 'ч. 3 ст. 30, ' : e.stage === 'приготовление' ? 'ч. 1 ст. 30, ' : '') + 'ч. ' + e.part + ' ст. ' + e.art + (e.date ? ' · ' + D(e.date) : '');
+function renderEps() {
+  $('eps').innerHTML = EP.map((e, i) => '<button class="ep' + (i === EPI ? ' on' : '') + '" data-i="' + i + '">' + (i + 1) + '. ' + (e ? epShort(e) : '...') + '</button>').join('') +
+    '<button class="ep add" id="epAdd" title="Добавить ещё одно деяние для совокупности">+ Деяние</button>' +
+    (EP.length > 1 ? '<button class="ep" id="epDel">Удалить деяние ' + (EPI + 1) + '</button>' : '');
+  $('eps').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { EPI = +b.dataset.i; writeForm(EP[EPI]); update(); });
+  $('epAdd').onclick = () => { EP.push({ ...readForm(), date: '', stage: 'оконченное' }); EPI = EP.length - 1; writeForm(EP[EPI]); update(); $('art').focus(); $('art').select(); };
+  const d = $('epDel'); if (d) d.onclick = () => { EP.splice(EPI, 1); EPI = Math.max(0, EPI - 1); writeForm(EP[EPI]); update(); };
+}
+$('toAgg').onclick = () => setTab('agg');
+$('toArt').onclick = () => setTab('art');
+function updSet() {
+  const eps = EP.filter(Boolean);
+  $('epList').innerHTML = eps.map((e, i) => {
+    const r = ARTICLES[e.art] && ARTICLES[e.art].parts[e.part] ? calcDated(e, e.art, e.part, e.date || '') : null;
+    return '<li><a href="#" data-i="' + i + '">' + epShort(e) + '</a> - ' + (!r ? 'состава нет в таблице' : r.blocked ? 'не включено' : r.cat + ', ' + r.result) + '</li>';
+  }).join('');
+  $('epList').querySelectorAll('a').forEach(a => a.onclick = ev => { ev.preventDefault(); EPI = +a.dataset.i; writeForm(EP[EPI]); setTab('art'); });
+  const t = calcSet(eps); lastSet = t;
+  $('setBig').textContent = t.error ? '-' : t.result.replace(/ \(за деяние.*\)$/, '');
+  $('setNote').textContent = t.error || (t.heavyDone ? 'ч. 3 ст. 69 - частичное или полное сложение' : 'ч. 2 ст. 69 - поглощение или сложение') + (/пожизненн/.test(t.result || '') ? ' · по деянию с пожизненным в санкции возможно и пожизненное' : '');
+  $('setWarns').innerHTML = (t.warns || []).map(w => '<li>' + w + '</li>').join('');
+  $('setSteps').innerHTML = stepsHtml(t.steps || []);
+}
+$('copySet').onclick = () => {
+  if (!lastSet || lastSet.error) return;
+  const per = EP.filter(Boolean).map((e, i) => { const r = calcDated(e, e.art, e.part, e.date || ''); return r && !r.blocked ? '\nДеяние ' + (i + 1) + ' - ' + epShort(e) + '\n' + stepsTxt(r.steps) : ''; }).join('\n');
+  copyTo($('copySet'), 'РЕШЕНИЕ' + per + '\n\nСОВОКУПНОСТЬ\n' + stepsTxt(lastSet.steps) + '\n\nОтвет: ' + lastSet.result + '.', 'Скопировать решение');
+};
 function showNone(msg) { last = null; $('resBig').textContent = '-'; $('resNote').textContent = msg; $('warns').innerHTML = ''; $('steps').innerHTML = ''; $('catBadge').textContent = '-'; $('barTxt').textContent = '-'; }
 
 // ---- решение
+const stepsHtml = a => a.map(s => s.startsWith('## ') ? '<li class="h">' + s.slice(3) + '</li>' : '<li>' + s + '</li>').join('');
+const stepsTxt = a => { let n = 0; return a.map(s => s.startsWith('## ') ? '\n' + s.slice(3) : (++n) + '. ' + s).join('\n').trim(); };
+async function copyTo(btn, txt, label) {
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Скопировано'; } catch (e) { btn.textContent = 'Не удалось скопировать'; }
+  setTimeout(() => btn.textContent = label, 1600);
+}
 $('showSol').onclick = () => { const h = $('steps').classList.toggle('hide'); $('showSol').textContent = h ? 'Показать решение' : 'Скрыть решение'; };
 document.querySelectorAll('[data-sol]').forEach(b => b.onclick = () => { const h = $(b.dataset.sol).classList.toggle('hide'); b.textContent = h ? 'Показать решение' : 'Скрыть решение'; });
 $('copySol').onclick = async () => {
   if (!last || !last.steps.length) return;
-  let n = 0;
-  const txt = (last.blocked ? [last.blocked] : last.steps.map(s => s.startsWith('## ') ? '\n' + s.slice(3) : (++n) + '. ' + s)).join('\n').trim();
+  const txt = last.blocked ? last.blocked : stepsTxt(last.steps);
   try { await navigator.clipboard.writeText(txt); $('copySol').textContent = 'Скопировано'; }
   catch (e) { $('copySol').textContent = 'Не удалось скопировать'; }
   setTimeout(() => $('copySol').textContent = 'Скопировать решение', 1600);
@@ -823,6 +984,7 @@ $('addSent').onclick = () => { addSent(); updAgg(); };
 addSent(9, 0); addSent(4, 0);
 ['aHeavy', 'aBase', 'aLim', 'nY', 'nM', 'rY', 'rM', 'sLim'].forEach(id => $(id).oninput = $(id).onchange = updAgg);
 function updAgg() {
+  updSet();
   const sents = [...$('sents').querySelectorAll('.sent')].map(d => { const i = d.querySelectorAll('input'); return ym(i[0].value, i[1].value); });
   const a = calcAgg({ heavy: $('aHeavy').checked, baseMax: +$('aBase').value || 0, limit: +$('aLim').value || 25, sentences: sents });
   $('aggErr').textContent = a.error || '';
@@ -882,6 +1044,17 @@ $('parseBtn').onclick = () => {
   const note = m => { $('notice').innerHTML = m ? '<li>' + m + '</li>' : ''; $('notice').classList.toggle('hide', !m); };
   note('Поля заполнены по условию задачи' + (found.length ? ' (' + found.join(', ') + ')' : '') + '. Проверьте их перед расчётом.');
   if (!r.art) { note('Статья Особенной части в условии не найдена. Обстоятельства перенесены - выберите статью.'); setTab('art'); return; }
+  if (r.eps && r.eps.length > 1) {
+    const common = readForm();
+    EP.length = 0;
+    r.eps.forEach(e => EP.push({ ...common, art: e.art, part: e.part, stage: e.stage || 'оконченное', date: e.date || '' }));
+    EPI = 0; writeForm(EP[0]);
+    const miss = r.eps.filter(e => !(ARTICLES[e.art] && ARTICLES[e.art].parts[e.part]));
+    note('Найдено деяний: ' + r.eps.length + ' (' + found.join(', ') + '). Общие обстоятельства (явка, рецидив, возраст, порядок) перенесены во все деяния - проверьте каждое. Итоговый ответ - на вкладке «Совокупность».' +
+      (miss.length ? ' Нет в таблице: ' + miss.map(e => 'ч. ' + e.part + ' ст. ' + e.art).join(', ') + ' - такие деяния в расчёт не войдут.' : ''));
+    setTab('agg'); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+  }
+  EP.length = 0; EP.push(null); EPI = 0;
   S.art = r.art; S.part = r.part; $('art').value = r.art; renderParts();
   if (ARTICLES[r.art] && ARTICLES[r.art].parts[r.part]) { setTab('art'); }
   else { note('Ч. ' + r.part + ' ст. ' + r.art + ' УК РФ нет в таблице - введите санкцию вручную. Обстоятельства из условия уже перенесены.'); setTab('own'); }
@@ -908,9 +1081,9 @@ function payloadAgg() {
   return {
     tab: 'Совокупность',
     sanction: 'ст. 69: тяжкое=' + $('aHeavy').checked + ', макс.=' + $('aBase').value + ', предел=' + $('aLim').value + '; ст. 70: предел=' + $('sLim').value,
-    params: 'ст. 69: ' + sents.join('; ') + ' | ст. 70: новый ' + $('nY').value + ' л. ' + $('nM').value + ' мес., неотбыто ' + $('rY').value + ' л. ' + $('rM').value + ' мес.',
-    result: 'ст. 69: ' + $('aggBig').textContent + ' | ст. 70: ' + $('sentBig').textContent,
-    steps: $('aggSteps').innerText.replace(/\n/g, ' | ') + ' || ' + $('sentSteps').innerText.replace(/\n/g, ' | '),
+    params: 'деяния: ' + EP.filter(Boolean).map(e => epShort(e) + (e.ch1 ? ' ч.1 ст.62' : '') + (e.rec ? ' рецидив' : '') + (e.minor !== 'нет' ? ' несоверш.' : '') + (e.order !== 'общий' ? ' ' + e.order : '')).join('; ') + ' | ст. 69 вручную: ' + sents.join('; ') + ' | ст. 70: новый ' + $('nY').value + ' л. ' + $('nM').value + ' мес., неотбыто ' + $('rY').value + ' л. ' + $('rM').value + ' мес.',
+    result: 'по деяниям: ' + $('setBig').textContent + ' | ст. 69 вручную: ' + $('aggBig').textContent + ' | ст. 70: ' + $('sentBig').textContent,
+    steps: (lastSet && lastSet.steps ? lastSet.steps.join(' | ') : '') + ' || ' + $('aggSteps').innerText.replace(/\n/g, ' | ') + ' || ' + $('sentSteps').innerText.replace(/\n/g, ' | '),
   };
 }
 function setupFb(k, getPayload) {
@@ -936,6 +1109,35 @@ function setupFb(k, getPayload) {
 }
 setupFb('C', payloadCalc);
 setupFb('A', payloadAgg);
+
+// ---- обнулить: второе нажатие в течение 4 с подтверждает
+let resetArm = null;
+$('resetAll').onclick = () => {
+  const b = $('resetAll');
+  if (!resetArm) { b.textContent = 'Точно обнулить?'; b.classList.add('warn'); resetArm = setTimeout(() => { resetArm = null; b.textContent = 'Обнулить'; b.classList.remove('warn'); }, 4000); return; }
+  clearTimeout(resetArm); resetArm = null; b.textContent = 'Обнулить'; b.classList.remove('warn');
+  // деяния и форма
+  EP.length = 0; EP.push(null); EPI = 0;
+  writeForm({ art: '105', part: '2', date: '', stage: 'оконченное', order: 'общий', minor: 'нет' });
+  // своя санкция
+  $('oMaxY').value = 10; $('oMaxM').value = 0; $('oMinOn').checked = false; $('oMinY').value = 2; $('oMinM').value = 0; $('lifeO').checked = false;
+  setSeg('vinaSeg', 'vina', 'умысел');
+  // ручная совокупность и ст. 70
+  $('sents').innerHTML = ''; addSent(); addSent();
+  $('aHeavy').checked = true; $('aBase').value = 15; $('aLim').value = 25;
+  ['nY', 'nM', 'rY', 'rM'].forEach(k => $(k).value = ''); $('sLim').value = 30;
+  // фото и разбор
+  file = null; $('photo').value = ''; $('prev').classList.add('hide'); $('prev').removeAttribute('src'); $('ocrBtn').disabled = true;
+  $('prog').classList.add('hide'); $('ocrState').textContent = ''; $('taskText').value = ''; $('parseErr').textContent = '';
+  $('chips').innerHTML = '<span class="sub">Пока ничего - распознайте фото или вставьте текст.</span>';
+  // решения и отзывы
+  document.querySelectorAll('ol.steps').forEach(o => o.classList.add('hide'));
+  $('showSol').textContent = 'Показать решение';
+  document.querySelectorAll('[data-sol]').forEach(x => x.textContent = 'Показать решение');
+  document.querySelectorAll('.fb').forEach(x => x.classList.add('hide'));
+  $('notice').classList.add('hide'); $('notice').innerHTML = '';
+  setTab('art'); updAgg(); window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
 renderParts();
 setTab('art');
