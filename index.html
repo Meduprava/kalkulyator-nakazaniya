@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор пределов наказания - УК РФ</title>
+<meta name="description" content="Расчёт пределов лишения свободы по статьям Особенной части УК РФ: ст. 62, 65, 66, 68, 69, 70, 88.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--ink:#1b2638;--ink2:#5b6474;--mute:#8a909b;--line:#e3e1da;--acc:#1b2638;--brass:#a8854a;--brass-bg:#f6efe2;--warn:#8a5a00;--warn-bg:#fdf3dc;--ok:#2f6b3a;--sw-off:#d4d2cb;--r:10px}
+@media (prefers-color-scheme:dark){:root{--bg:#121722;--card:#1a2130;--ink:#eef0f4;--ink2:#aab1be;--mute:#7d8594;--line:#2b3446;--acc:#c9a868;--brass:#c9a868;--brass-bg:#2a2619;--warn:#f0c46a;--warn-bg:#2d2615;--ok:#8fd19e;--sw-off:#3a4357}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 96px}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.mono{width:44px;height:44px;border:1.5px solid var(--brass);outline:1px solid var(--brass);outline-offset:-5px;color:var(--brass);display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:27px;line-height:1;padding-top:2px;border-radius:0;flex-shrink:0}
+h1{font-size:19px;font-weight:600;margin:0}
+.sub{font-size:13px;color:var(--ink2);margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:9px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.side{position:sticky;top:64px;align-self:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 12px}
+label.f{display:block;font-size:13px;color:var(--ink2);margin:0 0 6px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:44px}
+textarea{min-height:140px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:none}
+.row .t{font-size:14px}
+.hint{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.sw{position:relative;width:48px;height:28px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:var(--sw-off);border-radius:14px;transition:.15s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span:before{transform:translateX(20px)}
+.sw input:disabled+span{opacity:.45;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;border-radius:var(--r);cursor:pointer;min-height:40px}
+.seg button.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sanc{margin-top:12px;padding:12px;border-radius:var(--r);background:var(--brass-bg);font-size:14px}
+.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--brass-bg);color:var(--brass);font-weight:600}
+.big{font-size:26px;font-weight:600;line-height:1.25;margin:8px 0 4px}
+.blocked{font-size:16px;font-weight:600;color:var(--warn)}
+.warns{list-style:none;margin:12px 0 0;padding:0}
+.warns li{background:var(--warn-bg);color:var(--warn);font-size:13px;padding:8px 10px;border-radius:8px;margin-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--acc);background:transparent;color:var(--acc);padding:9px 14px;border-radius:var(--r);cursor:pointer;min-height:42px}
+.btn.pri{background:var(--acc);color:var(--card)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+ol.steps{margin:14px 0 0;padding-left:20px;font-size:14px}
+ol.steps li{margin:6px 0}
+.hide{display:none!important}
+.sent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:end}
+.x{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:var(--r);height:44px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--brass-bg);color:var(--brass)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+.prog div{height:100%;width:0;background:var(--brass);transition:width .2s}
+.err{color:var(--warn);font-size:13px;margin-top:6px}
+.preview{max-width:100%;max-height:220px;border-radius:var(--r);margin-top:10px;border:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--acc);color:var(--card);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:600;z-index:6;cursor:pointer}
+.bar small{font-weight:400;opacity:.8;font-size:12px}
+@media (min-width:900px){.bar{display:none}}
+footer{font-size:12px;color:var(--mute);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="mono" aria-hidden="true">Ш</div>
+  <div><h1>Калькулятор пределов наказания</h1><p class="sub">Лишение свободы по статьям Особенной части УК РФ</p></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab on" data-tab="art" role="tab">По статье</button>
+  <button class="tab" data-tab="own" role="tab">Своя санкция</button>
+  <button class="tab" data-tab="agg" role="tab">Совокупность</button>
+  <button class="tab" data-tab="photo" role="tab">Фото задачи</button>
+</nav>
+
+<div id="notice" class="warns hide" style="margin:6px 0 0"></div>
+<!-- расчёт по статье / своя санкция -->
+<div id="calcView" class="grid">
+  <div>
+    <section class="card" id="pArt">
+      <h2>Состав</h2>
+      <div class="two">
+        <div><label class="f" for="art">Статья</label><input type="text" id="art" list="artList" inputmode="decimal" placeholder="105" autocomplete="off"><datalist id="artList"></datalist></div>
+        <div><label class="f">Часть</label><div class="seg" id="parts"></div></div>
+      </div>
+      <div class="sanc" id="sancBox">Введите номер статьи</div>
+      <div class="row" style="margin-top:6px"><span class="t">Пожизненное / смертная казнь в санкции<span class="hint">определяется санкцией статьи</span></span><label class="sw"><input type="checkbox" id="lifeA" disabled><span></span></label></div>
+    </section>
+
+    <section class="card hide" id="pOwn">
+      <h2>Санкция вручную</h2>
+      <label class="f">Максимум лишения свободы (лет, мес.)</label>
+      <div class="two"><input type="number" id="oMaxY" min="0" max="20" step="1" placeholder="лет" value="10"><input type="number" id="oMaxM" min="0" max="11" step="1" placeholder="мес." value="0"></div>
+      <div class="row" style="margin-top:8px"><span class="t">Минимум указан в санкции</span><label class="sw"><input type="checkbox" id="oMinOn"><span></span></label></div>
+      <label class="f" id="oMinLab" style="display:none">Минимум (лет, мес.)</label><div class="two" id="oMinBox" style="display:none"><input type="number" id="oMinY" min="0" max="20" step="1" placeholder="лет" value="2"><input type="number" id="oMinM" min="0" max="11" step="1" placeholder="мес." value="0"></div>
+      <div class="row"><span class="t">Пожизненное / смертная казнь в санкции</span><label class="sw"><input type="checkbox" id="lifeO"><span></span></label></div>
+      <div class="row"><span class="t">Форма вины</span><div class="seg" id="vinaSeg"><button data-v="умысел" class="on">умысел</button><button data-v="неосторожность">неосторожность</button></div></div>
+      <div class="err hide" id="ownErr"></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Обстоятельства</h2>
+      <div class="row" id="stageRow"><span class="t">Стадия</span><div class="seg" id="stageSeg"><button data-v="оконченное" class="on">оконченное</button><button data-v="покушение">покушение</button><button data-v="приготовление" id="prepBtn">приготовление</button></div></div>
+      <div class="row"><span class="t">Явка с повинной, активное способствование, возмещение вреда, отягчающих нет<span class="hint">ч. 1 ст. 62, п. «и», «к» ч. 1 ст. 61</span><span class="hint" id="ch1Why"></span></span><label class="sw"><input type="checkbox" id="ch1"><span></span></label></div>
+      <div class="row"><span class="t">Досудебное соглашение о сотрудничестве<span class="hint">ч. 2, 4 ст. 62</span></span><label class="sw"><input type="checkbox" id="deal"><span></span></label></div>
+      <div class="row"><span class="t">Вердикт присяжных о снисхождении<span class="hint">ст. 65</span></span><label class="sw"><input type="checkbox" id="jury"><span></span></label></div>
+      <div class="row"><span class="t">Порядок рассмотрения<span class="hint">ч. 5 ст. 62</span><span class="hint" id="orderWhy"></span></span><select id="order" style="max-width:220px"><option value="общий">общий</option><option value="особый">особый (гл. 40 УПК)</option><option value="сокращ">сокращённое дознание</option></select></div>
+      <div class="row" id="recRow"><span class="t">Рецидив<span class="hint">ст. 18, 68</span></span><label class="sw"><input type="checkbox" id="rec"><span></span></label></div>
+      <div class="row hide" id="ch368Row"><span class="t">Есть смягчающие - суд назначает меньше 1/3<span class="hint">ч. 3 ст. 68</span></span><label class="sw"><input type="checkbox" id="ch368"><span></span></label></div>
+      <div class="row"><span class="t">Несовершеннолетний<span class="hint">ст. 88</span></span><select id="minor" style="max-width:220px"><option value="нет">нет</option><option value="до16">14-15 лет</option><option value="16-17">16-17 лет</option></select></div>
+      <div class="row hide" id="femRow"><span class="t">Женщина или мужчина старше 65 лет<span class="hint">ч. 2 ст. 57 - пожизненное не назначается</span></span><label class="sw"><input type="checkbox" id="female"><span></span></label></div>
+    </section>
+  </div>
+
+  <div class="side">
+    <section class="card" id="resCard">
+      <h2>Результат</h2>
+      <span class="badge" id="catBadge">-</span>
+      <div class="big" id="resBig">-</div>
+      <div class="sub" id="resNote"></div>
+      <ul class="warns" id="warns"></ul>
+      <div class="btns"><button class="btn pri" id="showSol">Показать решение</button><button class="btn" id="copySol">Скопировать решение</button></div>
+      <ol class="steps hide" id="steps"></ol>
+    </section>
+  </div>
+</div>
+
+<!-- совокупность -->
+<div id="aggView" class="grid hide">
+  <div>
+    <section class="card">
+      <h2>Совокупность преступлений - ст. 69</h2>
+      <div class="row"><span class="t">Есть оконченное тяжкое или особо тяжкое преступление<span class="hint">ч. 3 ст. 69 - только сложение</span></span><label class="sw"><input type="checkbox" id="aHeavy" checked><span></span></label></div>
+      <div class="row"><span class="t">Максимум санкции за наиболее тяжкое, лет<span class="hint">для неоконченных - по ст. 66 (п. 50), без учёта ст. 62, 65 (п. 51 Пленума № 58)</span></span><input type="number" id="aBase" value="15" min="1" max="20" step="0.25" style="max-width:110px"></div>
+      <div class="row"><span class="t">Предел при сложении, лет<span class="hint">ч. 4 ст. 56</span></span><input type="number" id="aLim" value="25" min="1" max="35" step="1" style="max-width:110px"></div>
+      <label class="f" style="margin-top:10px">Наказания за каждое преступление (лет, мес.)</label>
+      <div id="sents"></div>
+      <button class="btn" id="addSent">Добавить преступление</button>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>Совокупность приговоров - ст. 70</h2>
+      <label class="f">Наказание по новому приговору (лет, мес.)</label>
+      <div class="two"><input type="number" id="nY" min="0" step="1" placeholder="лет" value="5"><input type="number" id="nM" min="0" max="11" step="1" placeholder="мес." value="0"></div>
+      <label class="f" style="margin-top:10px">Неотбытая часть по предыдущему приговору (лет, мес.)</label>
+      <div class="two"><input type="number" id="rY" min="0" step="1" placeholder="лет" value="2"><input type="number" id="rM" min="0" max="11" step="1" placeholder="мес." value="6"></div>
+      <div class="row" style="margin-top:8px"><span class="t">Предельный срок, лет<span class="hint">ч. 3 ст. 70</span></span><input type="number" id="sLim" value="30" min="1" max="35" step="1" style="max-width:110px"></div>
+    </section>
+  </div>
+  <div class="side">
+    <section class="card">
+      <h2>Ст. 69 - окончательное наказание</h2>
+      <div class="big" id="aggBig">-</div>
+      <div class="err" id="aggErr"></div>
+      <div class="btns"><button class="btn pri" data-sol="aggSteps">Показать решение</button></div>
+      <ol class="steps hide" id="aggSteps"></ol>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>Ст. 70 - окончательное наказание</h2>
+      <div class="big" id="sentBig">-</div>
+      <div class="err" id="sentErr"></div>
+      <div class="btns"><button class="btn pri" data-sol="sentSteps">Показать решение</button></div>
+      <ol class="steps hide" id="sentSteps"></ol>
+    </section>
+  </div>
+</div>
+
+<!-- фото задачи -->
+<div id="photoView" class="grid hide">
+  <section class="card">
+    <h2>Фото или текст задачи</h2>
+    <label class="f" for="photo">Сфотографируйте условие или выберите снимок</label>
+    <input type="file" id="photo" accept="image/*">
+    <img id="prev" class="preview hide" alt="Снимок задачи">
+    <div class="btns"><button class="btn pri" id="ocrBtn" disabled>Распознать текст</button></div>
+    <div class="prog hide" id="prog"><div id="progBar"></div></div>
+    <div class="sub" id="ocrState"></div>
+    <label class="f" for="taskText" style="margin-top:14px">Текст задачи - можно исправить или вставить вручную</label>
+    <textarea id="taskText" placeholder="Иванов, 17 лет, совершил покушение на убийство (ч. 3 ст. 30, п. «а» ч. 2 ст. 105 УК РФ), явился с повинной..."></textarea>
+    <div class="btns"><button class="btn pri" id="parseBtn">Разобрать условие и посчитать</button></div>
+    <div class="err" id="parseErr"></div>
+  </section>
+  <section class="card side">
+    <h2>Что найдено в условии</h2>
+    <div class="chips" id="chips"><span class="sub">Пока ничего - распознайте фото или вставьте текст.</span></div>
+    <p class="sub" style="margin-top:12px">Распознавание работает в браузере, снимок никуда не отправляется. После разбора проверьте поля на вкладке расчёта: формулировки задач бывают разными, особенно про судимость, возраст и пол виновного.</p>
+  </section>
+</div>
+
+<footer>Нормы - по состоянию на 14.12.2026: УК РФ, постановление Пленума Верховного Суда РФ от 22.12.2015 № 58 (в ред. от 23.12.2025). Санкции перед использованием сверяйте по КонсультантПлюс. Расчёт носит справочный характер и не учитывает ст. 64 УК РФ.</footer>
+</div>
+
+<div class="bar" id="bar"><span><small>Пределы</small><br><span id="barTxt">-</span></span><span>Решение ›</span></div>
+
+<script>
+const ARTICLES = {
+  '105': { name: 'Убийство', vina: 'умысел', parts: { 1: [6, 15], 2: [8, 20, 1] } },
+  '111': { name: 'Умышленное причинение тяжкого вреда здоровью', vina: 'умысел', parts: { 1: [0, 8], 2: [0, 10], 3: [0, 12], 4: [0, 15] } },
+  '131': { name: 'Изнасилование', vina: 'умысел', parts: { 1: [3, 6], 2: [4, 10], 3: [8, 15], 4: [12, 20], 5: [15, 20, 1] } },
+  '158': { name: 'Кража', vina: 'умысел', parts: { 1: [0, 2], 2: [0, 5], 3: [0, 6], 4: [0, 10] } },
+  '159': { name: 'Мошенничество', vina: 'умысел', parts: { 1: [0, 2], 2: [0, 5], 3: [0, 6], 4: [0, 10] } },
+  '161': { name: 'Грабёж', vina: 'умысел', parts: { 1: [0, 4], 2: [0, 7], 3: [6, 12] } },
+  '162': { name: 'Разбой', vina: 'умысел', parts: { 1: [0, 8], 2: [0, 10], 3: [7, 12], 4: [8, 15] } },
+  '163': { name: 'Вымогательство', vina: 'умысел', parts: { 1: [0, 4], 2: [0, 7], 3: [7, 15] } },
+  '228': { name: 'Незаконные приобретение, хранение наркотических средств', vina: 'умысел', parts: { 1: [0, 3], 2: [3, 10], 3: [10, 15] } },
+  '228.1': { name: 'Незаконный сбыт наркотических средств', vina: 'умысел', parts: { 1: [4, 8], 2: [5, 12], 3: [8, 15], 4: [10, 20], 5: [15, 20, 1] } },
+  '264': { name: 'Нарушение правил дорожного движения', vina: 'неосторожность', parts: { 1: [0, 2], 2: [3, 7], 3: [0, 5], 4: [5, 12], 5: [0, 7], 6: [8, 15] } },
+  '290': { name: 'Получение взятки', vina: 'умысел', parts: { 1: [0, 3], 2: [0, 6], 3: [3, 8], 4: [5, 10], 5: [7, 12], 6: [8, 15] } },
+};
+
+function plural(n, one, few, many) {
+  const a = n % 100, b = n % 10;
+  if (a >= 11 && a <= 14) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+
+// months -> "N лет M мес. D дн."
+function fmt(mo) {
+  const t = Math.round(mo * 10000) / 10000;
+  const y = Math.floor(t / 12);
+  const m = Math.floor(t % 12);
+  const d = Math.round((t - Math.floor(t)) * 30);
+  const out = [];
+  if (y) out.push(y + ' ' + plural(y, 'год', 'года', 'лет'));
+  if (m) out.push(m + ' мес.');
+  if (d) out.push(d + ' дн.');
+  return out.join(' ') || '0';
+}
+
+// родительный падеж: «от 1 года», «до 3 лет»
+function fmtG(mo) {
+  const t = Math.round(mo * 10000) / 10000;
+  const y = Math.floor(t / 12), m = Math.floor(t % 12), d = Math.round((t - Math.floor(t)) * 30);
+  const out = [];
+  if (y) out.push(y + ' ' + ((y % 10 === 1 && y % 100 !== 11) ? 'года' : 'лет'));
+  if (m) out.push(m + ' мес.');
+  if (d) out.push(d + ' дн.');
+  return out.join(' ') || '0';
+}
+
+function range(lo, hi) {
+  return 'от ' + fmtG(lo) + ' до ' + fmtG(hi);
+}
+
+function category(max, life, vina) {
+  if (life) return 'особо тяжкое';
+  if (vina === 'неосторожность') return max <= 3 ? 'небольшой тяжести' : max <= 10 ? 'средней тяжести' : 'тяжкое';
+  return max <= 3 ? 'небольшой тяжести' : max <= 5 ? 'средней тяжести' : max <= 10 ? 'тяжкое' : 'особо тяжкое';
+}
+
+const heavy = c => c === 'тяжкое' || c === 'особо тяжкое';
+
+/*
+ p = { max (лет), min (лет или 0/null), life (bool), vina, stage: 'оконченное'|'покушение'|'приготовление',
+       ch1, deal, order: 'общий'|'особый'|'сокращ', jury, rec, ch368, minor: 'нет'|'до16'|'16-17', female, label }
+*/
+function calc(p) {
+  const steps = [], warns = [];
+  const M = p.max * 12;
+  const minHas = !!p.min;
+  const m = minHas ? p.min * 12 : 2;
+  const cat = category(p.max, p.life, p.vina);
+  const careless = p.vina === 'неосторожность';
+  const stage = careless ? 'оконченное' : p.stage;
+  const minor = p.minor || 'нет';
+
+  steps.push((p.label ? 'Санкция ' + p.label + ': ' : 'Санкция: ') +
+    (minHas ? 'от ' + fmtG(m) + ' до ' + fmtG(M) : 'до ' + fmtG(M) + ' (минимум не указан - 2 мес., ч. 2 ст. 56 УК РФ)') +
+    ' лишения свободы' + (p.life ? ', пожизненное лишение свободы / смертная казнь' : '') +
+    '. Категория - ' + cat + ' (ст. 15 УК РФ).');
+
+  if (careless && p.stage !== 'оконченное') warns.push('Неосторожное преступление не имеет стадий приготовления и покушения - расчёт как за оконченное.');
+
+  if (stage === 'приготовление' && !heavy(cat)) {
+    return { cat, blocked: 'Приготовление к преступлению небольшой или средней тяжести не наказуемо (ч. 2 ст. 30 УК РФ).', steps, warns };
+  }
+
+  const lifeApplicable = p.life && stage === 'оконченное' && minor === 'нет' && !p.female;
+  if (p.life && !lifeApplicable) {
+    const why = stage !== 'оконченное' ? 'за неоконченное преступление (ч. 4 ст. 66 УК РФ)'
+      : minor !== 'нет' ? 'несовершеннолетним (ч. 2 ст. 57 УК РФ)' : 'женщинам и мужчинам старше 65 лет (ч. 2 ст. 57 УК РФ)';
+    steps.push('Пожизненное лишение свободы и смертная казнь не назначаются ' + why + ', расчёт ведётся от максимального срока лишения свободы - ' + fmt(M) + '.');
+  }
+
+  // несовершеннолетние
+  let M1 = M, m1 = m;
+  if (minor !== 'нет') {
+    const lim = (minor === 'до16' && cat !== 'особо тяжкое') ? 72 : 120;
+    M1 = Math.min(M, lim);
+    steps.push('Несовершеннолетнему лишение свободы назначается на срок не свыше ' + fmtG(lim) + ' (ч. 6 ст. 88 УК РФ): максимум - ' + fmt(M1) + '.');
+    if (minHas && heavy(cat)) {
+      m1 = m / 2;
+      steps.push('Низший предел за ' + cat + ' преступление сокращается наполовину (ч. 6.1 ст. 88 УК РФ): ' + fmt(m1) + '.');
+    }
+    if (minor === 'до16' && !heavy(cat)) warns.push('Проверьте ч. 6 ст. 88 УК РФ: до 16 лет за впервые совершённое преступление небольшой или средней тяжести лишение свободы не назначается.');
+    if (minor === '16-17' && cat === 'небольшой тяжести') warns.push('Проверьте ч. 6 ст. 88 УК РФ: впервые совершившему преступление небольшой тяжести несовершеннолетнему лишение свободы не назначается.');
+  }
+
+  // стадия
+  let M2 = M1;
+  if (stage === 'покушение') {
+    M2 = M1 * 3 / 4;
+    steps.push('Покушение: не более 3/4 максимального срока (ч. 3 ст. 66 УК РФ) - 3/4 от ' + fmtG(M1) + ' = ' + fmt(M2) + '.');
+  } else if (stage === 'приготовление') {
+    M2 = M1 / 2;
+    steps.push('Приготовление: не более 1/2 максимального срока (ч. 2 ст. 66 УК РФ) - 1/2 от ' + fmtG(M1) + ' = ' + fmt(M2) + '.');
+  }
+
+  const recApplies = p.rec && !p.jury && minor === 'нет' && !careless;
+  if (p.rec && careless) warns.push('Рецидив образует только умышленное преступление (ч. 1 ст. 18 УК РФ) - не учтён.');
+  if (p.rec && minor !== 'нет') warns.push('Судимости за преступления, совершённые до 18 лет, рецидив не образуют (п. «б» ч. 4 ст. 18 УК РФ) - не учтён.');
+  if (p.rec && p.jury) warns.push('При снисхождении отягчающие обстоятельства, в том числе рецидив, не учитываются (ч. 4 ст. 65 УК РФ).');
+
+  // ст. 62 / 65
+  let k = 1, base = M2, hi = M2;
+  if (p.jury) {
+    if (p.ch1) warns.push('Ст. 65 и ч. 1 ст. 62 УК РФ последовательно не применяются - применена ст. 65.');
+    if (p.life) {
+      steps.push('Вердикт о снисхождении: пожизненное лишение свободы и смертная казнь не применяются, наказание - в пределах санкции (ч. 1 ст. 65 УК РФ).');
+    } else {
+      k = 2 / 3; hi = base * k;
+      steps.push('Вердикт о снисхождении: не более 2/3 максимума (ч. 1 ст. 65 УК РФ) - 2/3 от ' + fmtG(base) + ' = ' + fmt(hi) + '.');
+    }
+  } else if (p.deal) {
+    if (p.life) {
+      k = 2 / 3; hi = base * k;
+      steps.push('Досудебное соглашение, в санкции пожизненное или смертная казнь: они не применяются, срок не более 2/3 максимального срока лишения свободы (ч. 4 ст. 62 УК РФ) - ' + fmt(hi) + '.');
+    } else if (p.rec) {
+      warns.push('Ч. 2 ст. 62 УК РФ применяется при отсутствии отягчающих обстоятельств - при рецидиве не учтена.');
+    } else {
+      k = 1 / 2; hi = base * k;
+      steps.push('Досудебное соглашение: не более 1/2 максимума (ч. 2 ст. 62 УК РФ) - 1/2 от ' + fmtG(base) + ' = ' + fmt(hi) + '.');
+    }
+  } else if (p.ch1) {
+    if (p.rec) {
+      warns.push('Ч. 1 ст. 62 УК РФ не применяется: рецидив - отягчающее обстоятельство (п. «а» ч. 1 ст. 63 УК РФ).');
+    } else if (lifeApplicable) {
+      steps.push('Санкция предусматривает пожизненное лишение свободы или смертную казнь: ч. 1 ст. 62 не применяется, наказание - в пределах санкции (ч. 3 ст. 62 УК РФ).');
+    } else {
+      k = 2 / 3; hi = base * k;
+      steps.push('Смягчающие п. «и» и (или) «к» ч. 1 ст. 61 без отягчающих: не более 2/3 максимума (ч. 1 ст. 62 УК РФ)' +
+        (stage !== 'оконченное' ? ', доля считается от срока по ст. 66 (п. 34 Пленума № 58)' : '') + ' - 2/3 от ' + fmtG(base) + ' = ' + fmt(hi) + '.');
+    }
+  }
+
+  // ч. 5 ст. 62
+  let k5 = 1;
+  if (p.order === 'особый') {
+    if (p.jury || p.deal) warns.push('Особый порядок гл. 40 УПК РФ несовместим с ' + (p.jury ? 'судом присяжных' : 'досудебным соглашением (гл. 40.1 УПК РФ)') + ' - не учтён.');
+    else if (heavy(cat)) warns.push('Особый порядок гл. 40 УПК РФ - только по делам небольшой и средней тяжести: ч. 5 ст. 62 не применена.');
+    else {
+      k5 = 2 / 3; const h0 = hi; hi = hi * k5;
+      steps.push('Особый порядок (гл. 40 УПК РФ): не более 2/3 (ч. 5 ст. 62 УК РФ) - 2/3 от ' + fmtG(h0) + ' = ' + fmt(hi) + '.');
+    }
+  } else if (p.order === 'сокращ') {
+    if (p.jury || p.deal) warns.push('Сокращённое дознание несовместимо с ' + (p.jury ? 'судом присяжных' : 'досудебным соглашением') + ' - не учтено.');
+    else {
+      k5 = 1 / 2; const h0 = hi; hi = hi * k5;
+      steps.push('Сокращённое дознание (ст. 226.9 УПК РФ): не более 1/2 (ч. 5 ст. 62 УК РФ) - 1/2 от ' + fmtG(h0) + ' = ' + fmt(hi) + '.');
+    }
+  }
+
+  // рецидив
+  let recLow = m1;
+  if (recApplies) {
+    if (p.ch368) {
+      steps.push('Рецидив, но есть смягчающие обстоятельства: суд вправе назначить менее 1/3, в пределах санкции (ч. 3 ст. 68 УК РФ) - нижний предел ' + fmt(m1) + '.');
+    } else if (lifeApplicable) {
+      steps.push('Рецидив: наиболее строгий вид - пожизненное лишение свободы, треть от него не исчисляется, нижний предел остаётся по санкции - ' + fmt(m1) + '.');
+    } else {
+      recLow = Math.max(m1, M2 / 3);
+      steps.push('Рецидив: не менее 1/3 максимального срока' + (stage !== 'оконченное' ? ' по ст. 66 (п. 34 Пленума № 58)' : '') +
+        ', но в пределах санкции (ч. 2 ст. 68 УК РФ) - 1/3 от ' + fmtG(M2) + ' = ' + fmt(M2 / 3) +
+        (M2 / 3 < m1 ? ', это ниже минимума санкции, нижний предел - ' + fmt(m1) : '') + '.');
+    }
+  }
+
+  const below = minHas && hi <= m1;
+  let lo;
+  if (hi <= m1) {
+    lo = 2;
+    if (minHas) steps.push('Верхний предел (' + fmt(hi) + ') не выше низшего предела санкции (' + fmt(m1) + '): наказание назначается ниже низшего предела без ссылки на ст. 64 УК РФ (п. 34 Пленума № 58), от 2 мес. (ч. 2 ст. 56 УК РФ).');
+  } else {
+    lo = Math.min(recLow, hi);
+  }
+  lo = Math.max(2, lo);
+  const lifeOut = lifeApplicable && !p.jury && k === 1 && k5 === 1;
+  const result = range(lo, hi) + (lifeOut ? ' лишения свободы или пожизненное лишение свободы' : ' лишения свободы');
+  steps.push('Итог: ' + result + '.');
+  if (cat === 'небольшой тяжести' && !p.rec) warns.push('Проверьте ч. 1 ст. 56 УК РФ: впервые совершившему преступление небольшой тяжести без отягчающих лишение свободы не назначается (кроме указанных в ней составов).');
+  return { cat, lo, hi, lifeOut, below, result, steps: steps.map(x => x.replace(/\.\.(?=\s|$)/g, '.')), warns };
+}
+
+// совокупность преступлений, ч. 2-3 ст. 69
+function calcAgg(a) {
+  // a = { heavy: bool, baseMax: лет, limit: лет, sentences: [мес.] }
+  const s = a.sentences.filter(x => x > 0);
+  const steps = [];
+  if (s.length < 2) return { error: 'Введите наказания минимум за два преступления.' };
+  const big = Math.max(...s), sum = s.reduce((x, y) => x + y, 0);
+  const cap1 = a.baseMax * 12 * 1.5, cap2 = a.limit * 12;
+  const hi = Math.min(sum, cap1, cap2);
+  steps.push('Назначено: ' + s.map(fmt).join('; ') + '. Наибольшее - ' + fmt(big) + ', сумма - ' + fmt(sum) + '.');
+  if (a.heavy) steps.push('Есть тяжкое или особо тяжкое преступление: только частичное или полное сложение (ч. 3 ст. 69 УК РФ).');
+  else steps.push('Все преступления небольшой или средней тяжести либо неоконченные тяжкие и особо тяжкие: поглощение, частичное или полное сложение (ч. 2 ст. 69 УК РФ).');
+  steps.push('Не более чем на половину выше максимума за наиболее тяжкое: ' + fmt(a.baseMax * 12) + ' + 1/2 = ' + fmt(cap1) +
+    '; общий предел при сложении - ' + fmt(cap2) + ' (ч. 4 ст. 56 УК РФ). Не больше суммы назначенных - ' + fmt(sum) + '.');
+  const result = a.heavy ? 'свыше ' + fmtG(big) + ' до ' + fmtG(hi) : 'от ' + fmtG(big) + ' (поглощение) до ' + fmtG(hi);
+  steps.push('Итог: ' + result + '.');
+  return { result, steps: steps.map(x => x.replace(/\.\.(?=\s|$)/g, '.')) };
+}
+
+// совокупность приговоров, ст. 70
+function calcSent(b) {
+  // b = { newS: мес., rest: мес., limit: лет }
+  if (!(b.newS > 0) || !(b.rest > 0)) return { error: 'Введите наказание по новому приговору и неотбытую часть.' };
+  const big = Math.max(b.newS, b.rest), hi = Math.min(b.newS + b.rest, b.limit * 12);
+  const steps = [
+    'К наказанию по новому приговору (' + fmt(b.newS) + ') полностью или частично присоединяется неотбытая часть (' + fmt(b.rest) + ') (ч. 1 ст. 70 УК РФ).',
+    'Окончательное наказание должно быть больше и наказания за новое преступление, и неотбытой части (ч. 4 ст. 70 УК РФ), но не более ' + fmtG(b.limit * 12) + ' (ч. 3 ст. 70 УК РФ).',
+  ];
+  const result = 'свыше ' + fmtG(big) + ' до ' + fmtG(hi);
+  steps.push('Итог: ' + result + '.');
+  return { result, steps: steps.map(x => x.replace(/\.\.(?=\s|$)/g, '.')) };
+}
+
+// разбор текста задачи
+function parseTask(raw) {
+  const t = ' ' + raw.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').replace(/[«»"]/g, '') + ' ';
+  const found = [];
+  const r = { };
+  // статья и часть
+  const cands = [];
+  const re1 = /ч(?:асти|асть|\.)?\s*(\d+)\s*(?:,\s*)?ст(?:атьи|атья|\.)?\s*(\d{2,3}(?:[.,]\d+)?)/g;
+  const re2 = /ст(?:атьи|атья|\.)?\s*(\d{2,3}(?:[.,]\d+)?)\s*,?\s*ч(?:асти|асть|\.)?\s*(\d+)/g;
+  let x;
+  while ((x = re1.exec(t))) cands.push({ art: x[2].replace(',', '.'), part: x[1], pos: x.index });
+  while ((x = re2.exec(t))) cands.push({ art: x[1].replace(',', '.'), part: x[2], pos: x.index });
+  cands.sort((a, b) => a.pos - b.pos);
+  for (const c of cands) {
+    if (c.art === '30') {
+      if (c.part === '3') { r.stage = 'покушение'; found.push('ч. 3 ст. 30 - покушение'); }
+      if (c.part === '1') { r.stage = 'приготовление'; found.push('ч. 1 ст. 30 - приготовление'); }
+    }
+  }
+  const sp = cands.find(c => parseFloat(c.art) >= 105);
+  if (sp) { r.art = sp.art; r.part = sp.part; found.push('ч. ' + sp.part + ' ст. ' + sp.art + ' УК РФ'); }
+  if (!r.stage) {
+    if (/покушени|пытал[аи]?с|не смог[а-я]* довести|не довел/.test(t)) { r.stage = 'покушение'; found.push('покушение'); }
+    else if (/приготовлени|приискал|приобрел[а-я]* .{0,40}для совершения/.test(t)) { r.stage = 'приготовление'; found.push('приготовление'); }
+  }
+  if (/явк[а-я]* с повинн|явил[а-я]* с повинн|активн[а-я]* способствовани|возместил|возмещени[а-я]* ущерб|загладил|заглаживани/.test(t)) { r.ch1 = true; found.push('смягчающие п. «и»/«к» ч. 1 ст. 61'); }
+  if (/досудебн[а-я]* соглашени/.test(t)) { r.deal = true; found.push('досудебное соглашение'); }
+  if (/сокращенн[а-я]* (?:форм[а-я]* )?дознани/.test(t)) { r.order = 'сокращ'; found.push('сокращённое дознание'); }
+  else if (/особ[а-я]* порядк/.test(t)) { r.order = 'особый'; found.push('особый порядок'); }
+  if (/присяжн/.test(t) && /снисхожд/.test(t)) { r.jury = true; found.push('снисхождение присяжных'); }
+  if (/рецидив/.test(t) || (/ранее судим|имеющ[а-я]* судимост|непогашенн/.test(t) && !/ранее не судим/.test(t))) { r.rec = true; found.push('рецидив / судимость - проверьте'); }
+  const ages = [...t.matchAll(/(\d{2})\s*-?\s*летн|возраст[а-я]*\s*(\d{2})|исполнил[а-я]*\s*(\d{2})|(\d{2})\s*(?:лет|года) от роду|[а-я]+,\s*(\d{2})\s*(?:лет|года)\s*[,)]|\((\d{2})\s*(?:лет|года)\)/g)].map(a => +(a[1] || a[2] || a[3] || a[4] || a[5] || a[6]));
+  const teen = ages.find(a => a >= 14 && a <= 17);
+  if (teen) { r.minor = teen < 16 ? 'до16' : '16-17'; found.push('возраст ' + teen + ' лет'); }
+  else if (/несовершеннолетн/.test(t)) { r.minor = '16-17'; found.push('несовершеннолетний - уточните возраст'); }
+  if (/женщин|гражданк/.test(t) || ages.some(a => a >= 65 && a < 120)) { r.female = true; found.push('женщина / старше 65 лет - проверьте, что речь о виновном'); }
+  return { r, found };
+}
+
+
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const S = { tab: 'art', art: '105', part: '2', vina: 'умысел', stage: 'оконченное' };
+
+// ---- вкладки
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { $('notice').classList.add('hide'); setTab(b.dataset.tab); });
+function setTab(t) {
+  S.tab = t;
+  if (!(t === 'art' || t === 'own')) $('notice').classList.add('hide');
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('calcView').classList.toggle('hide', !(t === 'art' || t === 'own'));
+  $('pArt').classList.toggle('hide', t !== 'art');
+  $('pOwn').classList.toggle('hide', t !== 'own');
+  $('aggView').classList.toggle('hide', t !== 'agg');
+  $('photoView').classList.toggle('hide', t !== 'photo');
+  $('bar').classList.toggle('hide', !(t === 'art' || t === 'own'));
+  update();
+}
+
+// ---- статьи
+const keys = Object.keys(ARTICLES).sort((a, b) => parseFloat(a) - parseFloat(b));
+$('artList').innerHTML = keys.map(k => '<option value="' + k + '">' + ARTICLES[k].name + '</option>').join('');
+const normArt = v => String(v).trim().replace(',', '.').replace(/^ст\.?\s*/i, '').split(/\s/)[0];
+$('art').value = S.art;
+$('art').oninput = () => { S.art = normArt($('art').value); renderParts(); update(); };
+function renderParts() {
+  const a = ARTICLES[S.art];
+  const box = $('parts');
+  if (!a) { box.innerHTML = '<span class="sub">-</span>'; return; }
+  const ps = Object.keys(a.parts);
+  if (!ps.includes(String(S.part))) S.part = ps[0];
+  box.innerHTML = ps.map(p => '<button data-p="' + p + '"' + (String(S.part) === p ? ' class="on"' : '') + '>ч. ' + p + '</button>').join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { S.part = b.dataset.p; renderParts(); update(); });
+}
+
+// ---- сегменты
+function seg(id, key) {
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (b.disabled) return;
+    S[key] = b.dataset.v;
+    $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    update();
+  });
+}
+seg('vinaSeg', 'vina'); seg('stageSeg', 'stage');
+function setSeg(id, key, v) { S[key] = v; $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); }
+
+['ch1', 'deal', 'jury', 'rec', 'ch368', 'female', 'lifeO', 'oMinOn'].forEach(id => $(id).onchange = () => {
+  if (id === 'rec' && $('rec').checked) $('ch1').checked = false;
+  if (id === 'ch1' && $('ch1').checked) $('rec').checked = false;
+  if (id === 'jury' && $('jury').checked) { $('deal').checked = false; $('order').value = 'общий'; }
+  if (id === 'deal' && $('deal').checked) { $('jury').checked = false; $('order').value = 'общий'; }
+  update();
+});
+['order', 'minor', 'oMaxY', 'oMaxM', 'oMinY', 'oMinM'].forEach(id => $(id).oninput = update);
+
+// ---- сбор параметров
+function sanction() {
+  if (S.tab === 'art') {
+    const a = ARTICLES[S.art];
+    if (!a) return null;
+    const [mn, mx, life] = a.parts[S.part];
+    return { max: mx, min: mn, life: !!life, vina: a.vina, label: 'ч. ' + S.part + ' ст. ' + S.art + ' УК РФ' };
+  }
+  const max = (+$('oMaxY').value || 0) + (+$('oMaxM').value || 0) / 12;
+  const min = $('oMinOn').checked ? (+$('oMinY').value || 0) + (+$('oMinM').value || 0) / 12 : 0;
+  return { max, min, life: $('lifeO').checked, vina: S.vina, label: '' };
+}
+
+let last = null;
+function update() {
+  if (S.tab === 'agg') return updAgg();
+  if (!(S.tab === 'art' || S.tab === 'own')) return;
+  $('oMinBox').style.display = $('oMinLab').style.display = $('oMinOn').checked ? '' : 'none';
+  const sc = sanction();
+  // карточка санкции
+  if (S.tab === 'art') {
+    const a = ARTICLES[S.art];
+    if (!a) {
+      $('sancBox').innerHTML = S.art ? 'Статьи ' + S.art + ' нет в таблице. Введите санкцию на вкладке <a href="#" id="toOwn">«Своя санкция»</a>.' : 'Введите номер статьи';
+      const l = $('toOwn'); if (l) l.onclick = e => { e.preventDefault(); setTab('own'); };
+    } else {
+      $('sancBox').innerHTML = '<b>' + a.name + '</b>, ч. ' + S.part + ': ' + (sc.min ? 'от ' + sc.min + ' до ' : 'до ') + sc.max + ' лет' + (sc.life ? ', пожизненное, смертная казнь' : '') + (a.vina === 'неосторожность' ? ' · неосторожное' : '');
+    }
+    $('lifeA').checked = !!(sc && sc.life);
+  }
+  // ошибки ручного ввода
+  if (S.tab === 'own') {
+    let e = '';
+    if (!(sc.max > 0) || sc.max > 20) e = 'Максимум - от 2 мес. до 20 лет (ч. 2 ст. 56 УК РФ).';
+    else if (sc.min && sc.min >= sc.max) e = 'Минимум должен быть меньше максимума.';
+    $('ownErr').textContent = e; $('ownErr').classList.toggle('hide', !e);
+    if (e) return showNone('Исправьте санкцию');
+  }
+  if (!sc) return showNone('Нет данных о санкции');
+
+  // зависимые поля
+  const careless = sc.vina === 'неосторожность';
+  $('stageRow').classList.toggle('hide', careless);
+  $('recRow').classList.toggle('hide', careless);
+  if (careless) { setSeg('stageSeg', 'stage', 'оконченное'); $('rec').checked = false; }
+  const cat = (function () { const m = sc.max; if (sc.life) return 'особо тяжкое'; if (careless) return m <= 3 ? 'небольшой тяжести' : m <= 10 ? 'средней тяжести' : 'тяжкое'; return m <= 3 ? 'небольшой тяжести' : m <= 5 ? 'средней тяжести' : m <= 10 ? 'тяжкое' : 'особо тяжкое'; })();
+  const heavyCat = cat === 'тяжкое' || cat === 'особо тяжкое';
+  $('prepBtn').disabled = !heavyCat;
+  $('prepBtn').title = heavyCat ? '' : 'Приготовление к преступлению небольшой и средней тяжести не наказуемо (ч. 2 ст. 30)';
+  if (!heavyCat && S.stage === 'приготовление') setSeg('stageSeg', 'stage', 'оконченное');
+  $('ch368Row').classList.toggle('hide', !$('rec').checked);
+  if (!$('rec').checked) $('ch368').checked = false;
+  $('femRow').classList.toggle('hide', !sc.life);
+  if (!sc.life) $('female').checked = false;
+  $('ch1Why').textContent = $('rec').checked ? 'при рецидиве не применяется (п. «а» ч. 1 ст. 63)' : '';
+  const orderLocked = $('jury').checked || $('deal').checked;
+  $('order').disabled = orderLocked;
+  const osob = $('order').querySelector('option[value="особый"]');
+  osob.disabled = heavyCat;
+  if (heavyCat && $('order').value === 'особый') $('order').value = 'общий';
+  $('orderWhy').textContent = orderLocked ? 'недоступно при ' + ($('jury').checked ? 'суде присяжных' : 'досудебном соглашении') : heavyCat ? 'особый порядок - только по делам небольшой и средней тяжести' : '';
+
+  const p = { ...sc, stage: S.stage, ch1: $('ch1').checked, deal: $('deal').checked, order: $('order').value, jury: $('jury').checked,
+    rec: $('rec').checked, ch368: $('ch368').checked, minor: $('minor').value, female: $('female').checked };
+  const r = calc(p);
+  last = r;
+  $('catBadge').textContent = r.cat;
+  if (r.blocked) {
+    $('resBig').innerHTML = '<span class="blocked">' + r.blocked + '</span>';
+    $('resNote').textContent = ''; $('barTxt').textContent = 'не наказуемо';
+  } else {
+    $('resBig').textContent = range(r.lo, r.hi);
+    $('resNote').textContent = 'лишения свободы' + (r.lifeOut ? ' или пожизненное лишение свободы' : '') + (r.below ? ' · ниже низшего предела без ст. 64 (п. 34 Пленума № 58)' : '');
+    $('barTxt').textContent = range(r.lo, r.hi) + (r.lifeOut ? ' или пожизненное' : '');
+  }
+  $('warns').innerHTML = r.warns.map(w => '<li>' + w + '</li>').join('');
+  $('steps').innerHTML = r.steps.map(s => '<li>' + s + '</li>').join('');
+}
+function showNone(msg) { last = null; $('resBig').textContent = '-'; $('resNote').textContent = msg; $('warns').innerHTML = ''; $('steps').innerHTML = ''; $('catBadge').textContent = '-'; $('barTxt').textContent = '-'; }
+
+// ---- решение
+$('showSol').onclick = () => { const h = $('steps').classList.toggle('hide'); $('showSol').textContent = h ? 'Показать решение' : 'Скрыть решение'; };
+document.querySelectorAll('[data-sol]').forEach(b => b.onclick = () => { const h = $(b.dataset.sol).classList.toggle('hide'); b.textContent = h ? 'Показать решение' : 'Скрыть решение'; });
+$('copySol').onclick = async () => {
+  if (!last || !last.steps.length) return;
+  const txt = (last.blocked ? [last.blocked] : last.steps.map((s, i) => (i + 1) + '. ' + s)).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('copySol').textContent = 'Скопировано'; }
+  catch (e) { $('copySol').textContent = 'Не удалось скопировать'; }
+  setTimeout(() => $('copySol').textContent = 'Скопировать решение', 1600);
+};
+$('bar').onclick = () => { $('steps').classList.remove('hide'); $('showSol').textContent = 'Скрыть решение'; $('resCard').scrollIntoView({ behavior: 'smooth' }); };
+
+// ---- совокупность
+const ym = (y, m) => (+y || 0) * 12 + (+m || 0);
+function addSent(y, m) {
+  const d = document.createElement('div');
+  d.className = 'sent';
+  d.innerHTML = '<input type="number" min="0" step="1" placeholder="лет" value="' + (y ?? '') + '"><input type="number" min="0" max="11" step="1" placeholder="мес." value="' + (m ?? '') + '"><button class="x" aria-label="Удалить">×</button>';
+  d.querySelectorAll('input').forEach(i => i.oninput = updAgg);
+  d.querySelector('.x').onclick = () => { d.remove(); updAgg(); };
+  $('sents').appendChild(d);
+}
+$('addSent').onclick = () => { addSent(); updAgg(); };
+addSent(9, 0); addSent(4, 0);
+['aHeavy', 'aBase', 'aLim', 'nY', 'nM', 'rY', 'rM', 'sLim'].forEach(id => $(id).oninput = $(id).onchange = updAgg);
+function updAgg() {
+  const sents = [...$('sents').querySelectorAll('.sent')].map(d => { const i = d.querySelectorAll('input'); return ym(i[0].value, i[1].value); });
+  const a = calcAgg({ heavy: $('aHeavy').checked, baseMax: +$('aBase').value || 0, limit: +$('aLim').value || 25, sentences: sents });
+  $('aggErr').textContent = a.error || '';
+  $('aggBig').textContent = a.error ? '-' : a.result;
+  $('aggSteps').innerHTML = a.error ? '' : a.steps.map(s => '<li>' + s + '</li>').join('');
+  const b = calcSent({ newS: ym($('nY').value, $('nM').value), rest: ym($('rY').value, $('rM').value), limit: +$('sLim').value || 30 });
+  $('sentErr').textContent = b.error || '';
+  $('sentBig').textContent = b.error ? '-' : b.result;
+  $('sentSteps').innerHTML = b.error ? '' : b.steps.map(s => '<li>' + s + '</li>').join('');
+}
+
+// ---- фото и разбор
+let file = null;
+$('photo').onchange = () => {
+  file = $('photo').files[0] || null;
+  $('ocrBtn').disabled = !file;
+  if (file) { $('prev').src = URL.createObjectURL(file); $('prev').classList.remove('hide'); }
+};
+function loadTess() {
+  return new Promise((ok, no) => {
+    if (window.Tesseract) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = ok; s.onerror = () => no(new Error('Не удалось загрузить модуль распознавания. Проверьте интернет.'));
+    document.head.appendChild(s);
+  });
+}
+$('ocrBtn').onclick = async () => {
+  if (!file) return;
+  $('ocrBtn').disabled = true; $('prog').classList.remove('hide'); $('progBar').style.width = '3%';
+  $('ocrState').textContent = 'Загружаю модуль распознавания (при первом запуске - до минуты)...';
+  try {
+    await loadTess();
+    const res = await Tesseract.recognize(file, 'rus', { logger: m => {
+      if (m.status === 'recognizing text') { $('progBar').style.width = Math.round(m.progress * 100) + '%'; $('ocrState').textContent = 'Распознаю текст: ' + Math.round(m.progress * 100) + '%'; }
+      else $('ocrState').textContent = 'Подготовка: ' + m.status;
+    } });
+    $('taskText').value = res.data.text.trim();
+    $('ocrState').textContent = 'Готово. Проверьте текст и нажмите «Разобрать условие и посчитать».';
+    $('progBar').style.width = '100%';
+  } catch (e) {
+    $('ocrState').textContent = e.message || 'Ошибка распознавания. Попробуйте более чёткий снимок или вставьте текст вручную.';
+  }
+  $('ocrBtn').disabled = false;
+};
+$('taskText').oninput = () => $('parseErr').textContent = '';
+$('parseBtn').onclick = () => {
+  const txt = $('taskText').value.trim();
+  if (!txt) { $('parseErr').textContent = 'Сначала распознайте фото или вставьте текст задачи.'; return; }
+  const { r, found } = parseTask(txt);
+  $('chips').innerHTML = found.length ? found.map(f => '<span class="chip">' + f + '</span>').join('') : '<span class="sub">Ничего не найдено - заполните поля вручную.</span>';
+  // сброс и заполнение
+  setSeg('stageSeg', 'stage', r.stage || 'оконченное');
+  $('ch1').checked = !!r.ch1 && !r.rec; $('deal').checked = !!r.deal; $('jury').checked = !!r.jury;
+  $('order').value = r.order || 'общий'; $('rec').checked = !!r.rec; $('ch368').checked = false;
+  $('minor').value = r.minor || 'нет'; $('female').checked = !!r.female;
+  const note = m => { $('notice').innerHTML = m ? '<li>' + m + '</li>' : ''; $('notice').classList.toggle('hide', !m); };
+  note('Поля заполнены по условию задачи' + (found.length ? ' (' + found.join(', ') + ')' : '') + '. Проверьте их перед расчётом.');
+  if (!r.art) { note('Статья Особенной части в условии не найдена. Обстоятельства перенесены - выберите статью.'); setTab('art'); return; }
+  S.art = r.art; S.part = r.part; $('art').value = r.art; renderParts();
+  if (ARTICLES[r.art] && ARTICLES[r.art].parts[r.part]) { setTab('art'); }
+  else { note('Ч. ' + r.part + ' ст. ' + r.art + ' УК РФ нет в таблице - введите санкцию вручную. Обстоятельства из условия уже перенесены.'); setTab('own'); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+renderParts();
+setTab('art');
+</script>
+</body>
+</html>
